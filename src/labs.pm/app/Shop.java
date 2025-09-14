@@ -1,9 +1,6 @@
 package labs.pm.app;
 
-import labs.pm.data.Drink;
-import labs.pm.data.Food;
-import labs.pm.data.Product;
-import labs.pm.data.Rating;
+import labs.pm.data.*;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -14,12 +11,15 @@ public class Shop {
 //        Product p1 = new Product(101, "Tea",
 //                BigDecimal.valueOf(1.99), Rating.THREE_STAR);
 
+        ProductManager pm = new ProductManager();
+
+
         // Deuxième produit = un Drink
-        Product p2 = new Drink(102, "Coffee",
+        Product p2 = pm.createProduct(102, "Coffee",
                 BigDecimal.valueOf(1.99), Rating.FOUR_STAR);
 
         // Troisième produit = un Food avec date de péremption dans 2 jours
-        Product p3 = new Food(103, "Cake",
+        Product p3 = pm.createProduct(103, "Cake",
                 BigDecimal.valueOf(3.99), Rating.FIVE_STAR,
                 LocalDate.now().plusDays(2));
 
@@ -31,8 +31,8 @@ public class Shop {
         System.out.println(p2);
         System.out.println(p3);
 //        Product p6
-        Product p7 = new Drink ( 104 , "Chocolate" , BigDecimal. valueOf (2.99) ,Rating.FIVE_STAR) ;
-        Product p8 = new Food (104, "Chocolate" , BigDecimal.valueOf(2.99) ,
+        Product p7 = pm.createProduct ( 104 , "Chocolate" , BigDecimal. valueOf (2.99) ,Rating.FIVE_STAR) ;
+        Product p8 = pm.createProduct (104, "Chocolate" , BigDecimal.valueOf(2.99) ,
                 Rating.FIVE_STAR, LocalDate.now().plusDays(2));
 
         if(p3 instanceof Food){

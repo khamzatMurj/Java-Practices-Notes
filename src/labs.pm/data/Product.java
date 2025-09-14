@@ -13,18 +13,18 @@ public abstract class Product {
 
 
     // constructor
-    public Product(int id, String name, BigDecimal price, Rating rating) {
+    Product(int id, String name, BigDecimal price, Rating rating) {
         this.id = id;
         this.name = name;
         this.price = price;
         this.rating = rating;
     }
-    public Product() {
+    Product() {
         this(0,"no name",BigDecimal.ZERO);
     }
 
     // second constructor
-    public Product(int id, String name, BigDecimal price) {
+    Product(int id, String name, BigDecimal price) {
         this(id, name, price, Rating.NOT_RATED);
     }
 

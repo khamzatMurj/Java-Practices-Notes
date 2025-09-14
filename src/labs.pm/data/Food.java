@@ -7,7 +7,7 @@ public class Food extends Product {
     private LocalDate bestBefore;
 
     // Constructeur
-    public Food(int id, String name, BigDecimal price,
+    Food(int id, String name, BigDecimal price,
                 Rating rating, LocalDate bestBefore) {
         super(id, name, price, rating);
         this.bestBefore = bestBefore;
