@@ -4,7 +4,7 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDate;
 
-public abstract class Product {
+public sealed abstract class Product permits Food, Drink {
     private int id;
     private String name;
     private BigDecimal price;

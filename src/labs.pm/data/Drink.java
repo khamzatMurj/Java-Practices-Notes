@@ -3,7 +3,7 @@ package labs.pm.data;
 import java.math.BigDecimal;
 import java.time.LocalTime;
 
-public class Drink extends Product {
+public non-sealed class Drink extends Product {
 
     // Constructeur
     Drink(int id, String name, BigDecimal price, Rating rating) {
