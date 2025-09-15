@@ -16,8 +16,11 @@ public class Shop {
 
         // Deuxième produit = un Drink
         Product p2 = pm.createProduct(102, "Coffee",
-                BigDecimal.valueOf(1.99), Rating.FOUR_STAR);
-
+                BigDecimal.valueOf(1.99), Rating.NOT_RATED);
+        pm.printProductReport();
+        pm.reviewProduct(p2, Rating.FIVE_STAR, "Great coffee!");
+        pm.printProductReport();
+/*
         // Troisième produit = un Food avec date de péremption dans 2 jours
         Product p3 = pm.createProduct(103, "Cake",
                 BigDecimal.valueOf(3.99), Rating.FIVE_STAR,
@@ -53,6 +56,6 @@ public class Shop {
         }
         System.out.println((p8.getBestBefore()));
 
-
+*/
     }
 }
