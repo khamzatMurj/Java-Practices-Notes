@@ -1,17 +1,21 @@
 package labs.pm.app;
 
-import labs.pm.data.*;
+import labs.pm.data.Product;
+import labs.pm.data.ProductManager;
+import labs.pm.data.Rating;
 
 import java.math.BigDecimal;
-import java.time.LocalDate;
+import java.util.Locale;
 
 public class Shop {
     public static void main(String[] args) {
         // Premier produit (exemple déjà existant)
 //        Product p1 = new Product(101, "Tea",
 //                BigDecimal.valueOf(1.99), Rating.THREE_STAR);
-
-        ProductManager pm = new ProductManager();
+        System.out.println(
+                Shop.class.getResource("/labs/pm/data/resources.properties")
+        );
+        ProductManager pm = new ProductManager(Locale.getDefault());
 
 
         // Deuxième produit = un Drink

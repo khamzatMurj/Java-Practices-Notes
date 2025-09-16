@@ -4,7 +4,7 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDate;
 
-public sealed abstract class Product permits Food, Drink {
+public sealed abstract class Product implements Rateable<Product> permits Food, Drink {
     private int id;
     private String name;
     private BigDecimal price;
@@ -32,31 +32,27 @@ public sealed abstract class Product permits Food, Drink {
     public int getId() {
         return id;
     }
-
     // Setter pour id
     public void setId(int id) {
         this.id = id;
     }
-
     // Getter pour name
     public String getName() {
         return name;
     }
-
     // Setter pour name
     public void setName(String name) {
         this.name = name;
     }
-
     // Getter pour price
     public BigDecimal getPrice() {
         return price;
     }
-
     // Setter pour price
     public void setPrice(BigDecimal price) {
         this.price = price;
     }
+
 
     public Rating getRating() {
         return this.rating;
