@@ -7,14 +7,14 @@ import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.time.format.FormatStyle;
 import java.util.Arrays;
+import java.util.*;
 import java.util.ResourceBundle;
 import java.util.Locale;
 
 
 public class ProductManager {
 
-    private Product product;
-    private Review[] review = new Review[5];
+    private HashMap<Product, List<Review>> products = new HashMap<>();
 
     /*
     //        * values in a way that is suitable for end-user consumption. This means that you should use
@@ -48,13 +48,17 @@ public class ProductManager {
 
     public Product createProduct(int id, String name, BigDecimal price, Rating rating, LocalDate bestBefore) {
 
-        product = new Food(id, name, price, rating, bestBefore);
+        Product product = new Food(id, name, price, rating, bestBefore);
+        products.putIfAbsent(product, new ArrayList<>());
+        //putIfAbsent is based on the logic of the method equals of the class Product
         return product;
 
     }
     public Product createProduct(int id, String name, BigDecimal price, Rating rating) {
 
-        product = new Drink(id, name, price, rating);
+        Product product = new Drink(id, name, price, rating);
+        products.putIfAbsent(product, new ArrayList<>());
+
         return product;
 
     }
@@ -76,77 +80,43 @@ public class ProductManager {
      * @param comment
      * @return
      */
+    //practice 9
+    /*
+    * check the previous branch practice 8 if you want to see what we come with
+    *
+    *   - We have to use a map of products and a list of reviews
+    *
+    * */
     public Product reviewProduct(Product product, Rating rating, String comment) {
-        //review = new Review(rating, comment);
 
-        /*verify if the review is not null
-        *
-        * varify the array if it's full
-        * */
-
-        if (review[review.length -1] != null){
-            review = Arrays.copyOf(review, review.length + 5);
-            System.out.println("Good");
-        }
+        List<Review> reviews = products.get(product);
         /*
         * Now we want to calculate the total of stars and count the number of ratings
         * to determine the average rating
         *
         * */
-        // find first empty slot (including last index) and resize only if truly full
-        int i = 0;
-        while (i < review.length && review[i] != null) {
-            i++;
-        }
+        products.remove( product);
+        reviews.add(new Review(rating, comment));
 
-        // the reviews are full ==> lenghten the size
-        if (i == review.length) {
-            review = Arrays.copyOf(review, review.length + 5);
-            System.out.println("Good");
-        }
-        review[i] = new Review(rating, comment);
-
-        // recalculate the average based on all non-null reviews
-        int sum = 0;
-        int count = 0;
-        for (Review r : review) {
-            if (r == null) break;
+        //now calculate the sum of reviews
+        int sum=0;
+        for (Review r: reviews){
             sum += r.rating().ordinal();
-            count++;
         }
-        if (count > 0) {
-            /*
-            * Calucate the rating based on total number of stars and the total number of reviews
-            * */
+        product = product.applyRating(Rateable.convert(Math.round((float) sum / reviews.size())));
+        products.put(product, reviews);
+        return product;
 
-            //this.product = product.applyRating(Rateable.convert(Math.round((float) sum/i)));
-            //or
-            this.product = product.applyRating(Rateable.convert(Math.round((float) sum / count)));
-        }
-        return this.product;
     }
 
-    /**
-     * add a method that printProductReport to creates, prepares and prints the product report on a product and its review.
-     *
-     * the method should accept no args
-     *  the method should return type void
-     */
+    /*
+    * modify it to iterate over the list of reviews
+    * */
+    public void printProductReport(Product product) {
+        //locate the reviews
+        List<Review> review = products.get(product);
 
-//    public void printProductReport() {
-//        StringBuilder txt = new StringBuilder();
-//        txt.append(product.toString()); // print product info or use txt.append(product) to string will be printed automatically
-//        txt.append("\n");
-//        if (review != null) {
-//            txt.append(review.toString());
-//        } else {
-//            txt.append("No review yet.");
-//        }
-//        txt.append("\n");
-//        System.out.println(txt);
-//
-//    }
-    public void printProductReport() {
+
         StringBuilder txt = new StringBuilder();
         String type = (product instanceof Drink) ?
                 resources.getString("drink"):
@@ -162,23 +132,22 @@ public class ProductManager {
 
         txt.append("\n");
         for (Review r: review){
-            if (r == null){
-                break;
-            }
-            if (r != null) {
 //            txt.append(review.toString());
                 //use the resource bundle schema
-                txt.append(MessageFormat.format(resources.getString("review"),
-                        r.rating().getStars(),
-                                   r.comments()));
-
-                txt.append("\n");
-            }
-        }
-        if (review[0] == null){
-            txt.append(resources.getString("no.reviews"));
+            txt.append(MessageFormat.format(resources.getString("review"),
+                    r.rating().getStars(),
+                               r.comments()));
             txt.append("\n");
+
+
         }
+        //if (review[0] == null){
+        if (review.isEmpty()){
+                txt.append(resources.getString("no.reviews"));
+                txt.append("\n");
+
+        }
+
 
         /*
 
