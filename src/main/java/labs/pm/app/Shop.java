@@ -5,6 +5,7 @@ import labs.pm.data.ProductManager;
 import labs.pm.data.Rating;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.Locale;
 
 public class Shop {
@@ -17,12 +18,25 @@ public class Shop {
         );
         ProductManager pm = new ProductManager(Locale.getDefault());
 
+        Product p1 = pm.createProduct(102, "Coffe",
+                BigDecimal.valueOf(1.99), Rating.NOT_RATED, LocalDate.now().plusDays(3));
+        pm.printProductReport();
+
 
         // Deuxième produit = un Drink
-        Product p2 = pm.createProduct(102, "Coffee",
+        Product p2 = pm.createProduct(102, "Tea",
                 BigDecimal.valueOf(1.99), Rating.NOT_RATED);
         pm.printProductReport();
-        pm.reviewProduct(p2, Rating.FIVE_STAR, "Great coffee!");
+
+
+        p2 = pm.reviewProduct(p2, Rating.FIVE_STAR, "Great coffee!");
+        p2 = pm.reviewProduct(p2, Rating.FOUR_STAR, "Good falvors above Really like it !");
+        p2 = pm.reviewProduct(p2, Rating.THREE_STAR, "Fine Tea");
+        p2 = pm.reviewProduct(p2, Rating.TWO_STAR, "God but not ALL the goo!");
+        p2 = pm.reviewProduct(p2, Rating.ONE_STAR, "Just add some Lemon!");
+        p2 = pm.reviewProduct(p2, Rating.ONE_STAR, "Just add some Lemon!");
+        p2 = pm.reviewProduct(p2, Rating.ONE_STAR, "Just add some Lemon!");
+
         pm.printProductReport();
 /*
         // Troisième produit = un Food avec date de péremption dans 2 jours
