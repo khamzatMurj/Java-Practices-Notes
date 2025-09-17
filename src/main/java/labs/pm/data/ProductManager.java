@@ -15,36 +15,88 @@ import java.util.Locale;
 public class ProductManager {
 
     private HashMap<Product, List<Review>> products = new HashMap<>();
+    private ResourceFormatter formatter;
+    private static Map<String, ResourceFormatter> formatters =
+            Map.of("en-GB", new ResourceFormatter(Locale.UK),
+                    "en-US", new ResourceFormatter(Locale.US),
+                    "fr-CA", new ResourceFormatter(Locale.CANADA),
+                    "zh-CN", new ResourceFormatter(Locale.CHINA)
+                    );
 
-    /*
-    //        * values in a way that is suitable for end-user consumption. This means that you should use
-    //    appropriate localization, resource bundles, as well as number and date formatters. For
-    //    more information about text formatting and localization, refer to the lesson titled "Text, Date,
-    //    Time and Numeric Objects."
-    //    a. Open the ProductManager class editor.
-    //    b. Add four more instance variables to the ProductManager class to represent Locale,
-    //    ResourceBund1e, DateTimeFormatter, and NumberFormat objects.
-    //    These variables should be added right after the declaration of the review
-    //    variable.
-    *
-    *
-    * */
-    private Locale locale;
-    private ResourceBundle resources;
-    private DateTimeFormatter dateFormat;
-    private NumberFormat moneyFormat;
+
+
+    public static class ResourceFormatter {
+            /*
+        //        * values in a way that is suitable for end-user consumption. This means that you should use
+        //    appropriate localization, resource bundles, as well as number and date formatters. For
+        //    more information about text formatting and localization, refer to the lesson titled "Text, Date,
+        //    Time and Numeric Objects."
+        //    a. Open the ProductManager class editor.
+        //    b. Add four more instance variables to the ProductManager class to represent Locale,
+        //    ResourceBund1e, DateTimeFormatter, and NumberFormat objects.
+        //    These variables should be added right after the declaration of the review
+        //    variable.
+        *
+        *
+        * */
+        private Locale locale;
+        private ResourceBundle resources;
+        private DateTimeFormatter dateFormat;
+        private NumberFormat moneyFormat;
+
+        private ResourceFormatter(Locale locale) {
+            this.locale = locale;
+            resources = ResourceBundle.getBundle("labs.pm.data.resources", locale);
+            dateFormat = DateTimeFormatter.ofLocalizedDate(FormatStyle.SHORT)
+                    .localizedBy(locale);
+            moneyFormat = NumberFormat.getCurrencyInstance(locale);
+        }
+
+        private String formatProduct(Product product){
+            String type = (product instanceof Food) ? resources.getString("food") : resources.getString("drink");
+            Object[] args = {product.getName(),
+                    moneyFormat.format(product.getPrice()),
+                    product.getRating().getStars(),
+                    dateFormat.format(product.getBestBefore()),
+                    type};
+
+            return MessageFormat.format(resources.getString("product"), args);
+
+        }
+
+        private String formatReview(Review r){
+            return MessageFormat.format(resources.getString("review"),
+                    r.rating().getStars(),
+                    r.comments());
+        }
+
+        private String getText(String key){
+            return resources.getString(key);
+        }
+    }
 
     /*
     * constructor with Locale parameter
     * */
 
     public ProductManager(Locale locale) {
-        this.locale = locale;
-        resources = ResourceBundle.getBundle("labs.pm.data.resources", locale);
-        dateFormat = DateTimeFormatter.ofLocalizedDate(FormatStyle.SHORT)
-                .localizedBy(locale);
-        moneyFormat = NumberFormat.getCurrencyInstance(locale);
+//        this.formatter = new ProductManager.new ResourceFormatter(locale);
+        this(locale.toLanguageTag());
     }
+
+    public ProductManager(String languageTag) {
+        changeLocal(languageTag);
+    }
+
+    public void changeLocal(String languageTag){
+        formatter = formatters.getOrDefault(languageTag, formatters.get("en-GB"));
+    }
+
+    public static Set<String> getSupportedKeys() {
+        return formatters.keySet();
+    }
+
+
 
     public Product createProduct(int id, String name, BigDecimal price, Rating rating, LocalDate bestBefore) {
 
@@ -122,32 +174,22 @@ public class ProductManager {
 
 
         StringBuilder txt = new StringBuilder();
-        String type = (product instanceof Drink) ?
-                resources.getString("drink"):
-                resources.getString("food");
 
-        Object[] args = {product.getName(),
-                moneyFormat.format(product.getPrice()),
-                product.getRating().getStars(),
-                dateFormat.format(product.getBestBefore()),
-                type};
-
-        txt.append(MessageFormat.format(resources.getString("product"), args));
+        txt.append(formatter.formatProduct(product));
 
         txt.append("\n");
         for (Review r: review){
 //            txt.append(review.toString());
                 //use the resource bundle schema
-            txt.append(MessageFormat.format(resources.getString("review"),
-                    r.rating().getStars(),
-                               r.comments()));
+            txt.append(formatter.formatReview( r));
             txt.append("\n");
 
 
         }
         //if (review[0] == null){
         if (review.isEmpty()){
-                txt.append(resources.getString("no.reviews"));
+                txt.append(formatter.getText( "no.reviews"));
+
                 txt.append("\n");
 
         }
@@ -199,6 +241,10 @@ public class ProductManager {
         printProductReport(findProduct(id));
 
     }
+
+
+
+
 
 
 
