@@ -29,6 +29,13 @@ ResourceFormatter static nested class.
 ![img_1.png](img_1.png)
 ![img_2.png](img_2.png)
 
+----
+
+---
+
+---
+
+-----
 
 ## 2. Produce Customized Product Reports :
 
@@ -38,4 +45,24 @@ based on the flexible sorting conditions provided by using lambda expressions th
 Comparator interface.
 >
 
+1. Make a printProducts method to print all the products
+2. use the method with comparator as lambda function in shop class
+
+```java 
+pm.printProducts(
+ (p1, p2) -> p2.getRating().ordinal() - p1.getRating().ordinal()
+);
+
+System.out.println("------------------------");
+pm.printProducts(
+ (p1, p2) -> p2.getPrice().compareTo(p1.getPrice())
+);
+
+
+Comparator<Product> comp1 = (p1, p2) -> p2.getRating().ordinal() - p1.getRating().ordinal();
+Comparator<Product> comp2 = (p1, p2) -> p2.getPrice().compareTo(p1.getPrice());
+pm.printProducts(comp1.thenComparing(comp2));
+System.out.println("-------------------\n");
+pm.printProducts(comp2.reversed().thenComparing(comp1));
+```
 
