@@ -97,6 +97,9 @@ public class ProductManager {
         * */
         products.remove( product);
         reviews.add(new Review(rating, comment));
+        //sorting capability
+        Collections.sort(reviews);
+
 
         //now calculate the sum of reviews
         int sum=0;
@@ -115,6 +118,7 @@ public class ProductManager {
     public void printProductReport(Product product) {
         //locate the reviews
         List<Review> review = products.get(product);
+
 
 
         StringBuilder txt = new StringBuilder();
@@ -171,5 +175,31 @@ public class ProductManager {
          */
         System.out.println(txt);
     }
+
+
+    //findProduct
+
+    public Product findProduct(int id){
+        Product result = null;
+        for (Product p: products.keySet()){
+            if (p.getId() == id ){
+                result = p;
+                break;
+            }
+        }
+
+        return result;
+    }
+
+    public Product reviewProduct(int id, Rating rating, String comment) {
+        return reviewProduct(findProduct(id), rating, comment);
+    }
+
+    public void printProductReport(int id) {
+        printProductReport(findProduct(id));
+
+    }
+
+
 
 }
