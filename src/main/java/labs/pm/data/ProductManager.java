@@ -10,6 +10,7 @@ import java.util.Arrays;
 import java.util.*;
 import java.util.ResourceBundle;
 import java.util.Locale;
+import java.util.stream.Collectors;
 
 
 public class ProductManager {
@@ -154,11 +155,23 @@ public class ProductManager {
 
 
         //now calculate the sum of reviews
-        int sum=0;
-        for (Review r: reviews){
-            sum += r.rating().ordinal();
-        }
-        product = product.applyRating(Rateable.convert(Math.round((float) sum / reviews.size())));
+//        int sum=0;
+//        for (Review r: reviews){
+//            sum += r.rating().ordinal();
+//        }
+//        product = product.applyRating(Rateable.convert(Math.round((float) sum / reviews.size())));
+
+        //now we want to apply rating with stream directly
+
+        product = product.applyRating(Rateable.convert(
+                (int) Math.round( reviews.stream()
+                        .mapToInt(r -> r.rating().ordinal())
+                        .average()
+                        .orElse(0)
+                )));
+
+
+
         products.put(product, reviews);
         return product;
 
@@ -178,22 +191,36 @@ public class ProductManager {
         txt.append(formatter.formatProduct(product));
 
         txt.append("\n");
-        for (Review r: review){
-//            txt.append(review.toString());
-                //use the resource bundle schema
-            txt.append(formatter.formatReview( r));
-            txt.append("\n");
 
 
-        }
-        //if (review[0] == null){
+//        for (Review r: review){
+////            txt.append(review.toString());
+//                //use the resource bundle schema
+//            txt.append(formatter.formatReview( r));
+//            txt.append("\n");
+//        }
+//        //if (review[0] == null){
+//        if (review.isEmpty()){
+//                txt.append(formatter.getText( "no.reviews"));
+//                txt.append("\n");
+//        }
+
+        //this is where we use the stream
         if (review.isEmpty()){
-                txt.append(formatter.getText( "no.reviews"));
+            txt.append(formatter.getText( "no.reviews"));
+            txt.append("\n");
+        } else  {
+            txt.append(
+                    review.stream()
+                            .map(r -> formatter.formatReview(r) + '\n')
+                            .collect(Collectors.joining())
+            );
+            //or
 
-                txt.append("\n");
+            //        review.stream()
+            //               .forEach(r -> txt.append(formatter.formatReview(r) + '\n'));
 
         }
-
 
         /*
 
@@ -223,12 +250,18 @@ public class ProductManager {
 
     public Product findProduct(int id){
         Product result = null;
-        for (Product p: products.keySet()){
-            if (p.getId() == id ){
-                result = p;
-                break;
-            }
-        }
+//        for (Product p: products.keySet()){
+//            if (p.getId() == id ){
+//                result = p;
+//                break;
+//            }
+//        }
+        //2. Modify logic in the findProduct method of the ProductManager class to use Streams.
+
+        result = products.keySet().stream()
+                .filter(p -> p.getId() == id)
+                .findFirst()
+                .orElseGet(() -> null);
 
         return result;
     }
