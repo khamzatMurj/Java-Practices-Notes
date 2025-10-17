@@ -10,6 +10,7 @@ import java.util.Arrays;
 import java.util.*;
 import java.util.ResourceBundle;
 import java.util.Locale;
+import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
 
@@ -207,8 +208,8 @@ public class ProductManager {
 
         //this is where we use the stream
         if (review.isEmpty()){
-            txt.append(formatter.getText( "no.reviews"));
-            txt.append("\n");
+            txt.append(formatter.getText( "no.reviews") + '\n');
+
         } else  {
             txt.append(
                     review.stream()
@@ -275,14 +276,38 @@ public class ProductManager {
 
     }
 
-    public void printProducts(Comparator<Product> sorter){
-        List<Product> productList = new ArrayList<>(products.keySet());
-        productList.sort(sorter);
+//    > 1.4 Modify the logic in the **print Products** method Of the ProduetManager Class to use Streams.
+    /*
+    * Adding a predicate parameter called filter to the printProducts method
+    * */
+    public void printProducts(Predicate<Product> filter, Comparator<Product> sorter){
+//        List<Product> productList = new ArrayList<>(products.keySet());
+//        productList.sort(sorter);
+
+
+
         StringBuilder txt = new StringBuilder();
-        for (Product p :productList){
-            txt.append(formatter.formatProduct(p));
-            txt.append("\n");
-        }
+//        for (Product p :productList){
+//            txt.append(formatter.formatProduct(p));
+//            txt.append("\n");
+//        }
+//        System.out.println(txt);
+
+        /*
+
+        * This algorithm cannot be correctly parallelized, because it needs to maintain the
+            order of text elements that are combined into a single text, and it appends these
+            text elements to a mutable StringBuilder object, instead of using the collect
+            and Collectors . joining methods to assemble the formatted lines of text
+            together and only then append a result to the StringBuilder.
+        */
+        products.keySet()
+                .stream()
+                .sorted(sorter)
+                //filter here after sort
+                .filter(filter)
+                .forEach(p -> txt.append(formatter.formatProduct(p) + '\n'));
+
         System.out.println(txt);
     }
 
