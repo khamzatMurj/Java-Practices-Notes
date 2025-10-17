@@ -67,7 +67,7 @@ public class Shop2 {
 
         System.out.println("------------------------");
         pm.printProducts(
-                p -> p.getPrice().floatValue() > 2,
+                p -> p.getPrice().floatValue() > 1,
                 (p1, p2) -> p2.getPrice().compareTo(p1.getPrice())
         );
 
@@ -82,6 +82,13 @@ public class Shop2 {
 //        pm.printProducts(comp2.reversed().thenComparing(comp1));
 
         */
+
+        // invoking the getDiscount method
+
+        pm.getDiscounts().forEach(
+                (rating, discount) -> System.out.println(rating + "\t" + discount)
+        );
+
 
     }
 }

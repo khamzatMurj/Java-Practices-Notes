@@ -1,0 +1,134 @@
+@startuml
+!theme plain
+skinparam classAttributeIconSize 0
+
+package "labs.pm.data" {
+
+abstract class Product {
+    - int id
+    - String name
+    - BigDecimal price
+    - Rating rating
+    + {static} BigDecimal DISCOUNT_RATE
+    + Product(int, String, BigDecimal, Rating)
+    + Product()
+    + Product(int, String, BigDecimal)
+    + getId(): int
+    + setId(int): void
+    + getName(): String
+    + setName(String): void
+    + getPrice(): BigDecimal
+    + setPrice(BigDecimal): void
+    + getRating(): Rating
+    + getBestBefore(): LocalDate
+    + getDiscount(): BigDecimal
+    + {abstract} applyRating(Rating): Product
+    + toString(): String
+    + equals(Object): boolean
+}
+
+class Food <<final>> extends Product {
+    - LocalDate bestBefore
+    + Food(int, String, BigDecimal, Rating, LocalDate)
+    + getDiscount(): BigDecimal
+    + applyRating(Rating): Product
+    + toString(): String
+}
+
+
+    class Drink extends Product {
+        + Drink(int, String, BigDecimal, Rating)
+        + getDiscount(): BigDecimal
+        + applyRating(Rating): Product
+    }
+
+    enum Rating {
+        NOT_RATED
+        ONE_STAR
+        TWO_STAR
+        THREE_STAR
+        FOUR_STAR
+        FIVE_STAR
+        --
+        - String stars
+        + Rating(String)
+        + getStars(): String
+    }
+
+    class Review <<record>> {
+        + Rating rating
+        + String comments
+        + Review(Rating, String)
+        + compareTo(Review): int
+    }
+
+    interface Rateable<T> {
+        + applyRating(Rating): T
+        + getRating(): Rating
+        + applyRating(int): T
+        + {static} convert(int): Rating
+        + {static} DEFAULT_RATING: Rating
+    }
+
+    class ProductManager {
+        - HashMap<Product, List<Review>> products
+        - ResourceFormatter formatter
+        - {static} Map<String, ResourceFormatter> formatters
+        + ProductManager(Locale)
+        + ProductManager(String)
+        + changeLocale(String): void
+        + {static} getSupportedKeys(): Set<String>
+        + createProduct(int, String, BigDecimal, Rating, LocalDate): Product
+        + createProduct(int, String, BigDecimal, Rating): Product
+        + reviewProduct(Product, Rating, String): Product
+        + reviewProduct(int, Rating, String): Product
+        + printProductReport(Product): void
+        + printProductReport(int): void
+        + findProduct(int): Product
+        + printProducts(Predicate<Product>, Comparator<Product>): void
+    }
+
+    class ResourceFormatter {
+        - Locale locale
+        - ResourceBundle resources
+        - DateTimeFormatter dateFormat
+        - NumberFormat moneyFormat
+        + ResourceFormatter(Locale)
+        + formatProduct(Product): String
+        + formatReview(Review): String
+        + getText(String): String
+    }
+}
+
+package "labs.pm.app" {
+    class Shop {
+        + {static} main(String[]): void
+    }
+
+    class Shop2 {
+        + {static} main(String[]): void
+    }
+}
+
+' ======================
+' Relationships
+' ======================
+Rateable <|.. Product
+Product <|-- Food
+Product <|-- Drink
+Product --> Rating
+Review --> Rating
+ProductManager --> Product : manages
+ProductManager --> Review : manages
+ProductManager --> ResourceFormatter : uses
+Shop --> ProductManager : uses
+Shop2 --> ProductManager : uses
+
+' ======================
+' Multiplicities
+' ======================
+ProductManager "1" o-- "*" Product : manages
+ProductManager "1" o-- "*" Review : manages
+Product "1" o-- "*" Review : reviewed by
+
+@enduml

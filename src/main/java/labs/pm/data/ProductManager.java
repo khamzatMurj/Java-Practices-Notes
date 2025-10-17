@@ -311,8 +311,42 @@ public class ProductManager {
         System.out.println(txt);
     }
 
+    /*
+    *   Add a new public method called getDiscounts that should return a Map object that
+        uses the String star value Of product rating as a key and the calculated discount
+        figure formatted as a string as a value. This method should accept no arguments.
+    */
 
+    public Map<String, String> getDiscounts() {
+        return products.keySet()
+                .stream()
+                .collect(
+                        Collectors.groupingBy(
+                                product -> product.getRating().getStars(),
+                                Collectors.collectingAndThen(
+                                        Collectors.summingDouble(product -> product.getDiscount().doubleValue()),
+                                        discount -> formatter.moneyFormat.format(discount)
+                                )
+                        )
+                );
+        /*
+        *
+         Map<String, List<Product>> groups = {
+                "★★★☆☆" = [Bread, Butter],
+                "★★★★☆" = [Milk, Cheese],
+                "★★★★★" = [Chocolate]
+                };
+        *
+        *
+             {
+               "★★★☆☆" = 1.3,
+               "★★★★☆" = 2.7,
+               "★★★★★" = 2.0
+            }
 
+        *
+        * */
+    }
 
 
 
