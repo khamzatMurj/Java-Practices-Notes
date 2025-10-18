@@ -1,5 +1,7 @@
 package labs.pm.data;
 
+import labs.pm.exceptions.ProductManagerException;
+
 import java.math.BigDecimal;
 import java.text.MessageFormat;
 import java.text.NumberFormat;
@@ -11,6 +13,7 @@ import java.util.*;
 import java.util.ResourceBundle;
 import java.util.Locale;
 import java.util.function.Predicate;
+import java.util.logging.Logger;
 import java.util.stream.Collectors;
 
 
@@ -25,6 +28,9 @@ public class ProductManager {
                     "zh-CN", new ResourceFormatter(Locale.CHINA)
                     );
 
+
+
+    private static final Logger logger = Logger.getLogger(ProductManager.class.getName());
 
 
     public static class ResourceFormatter {
@@ -249,8 +255,9 @@ public class ProductManager {
 
     //findProduct
 
-    public Product findProduct(int id){
+    public Product findProduct(int id) throws ProductManagerException {
         Product result = null;
+
 //        for (Product p: products.keySet()){
 //            if (p.getId() == id ){
 //                result = p;
@@ -262,17 +269,27 @@ public class ProductManager {
         result = products.keySet().stream()
                 .filter(p -> p.getId() == id)
                 .findFirst()
-                .orElseGet(() -> null);
+//                .orElseGet(() -> null); this is the default value
+                //.get(); // this method return noSuchElementException
+                .orElseThrow(() -> new ProductManagerException("Product with id "+ id + " not found !")); //or this to use your special  exception
 
         return result;
     }
 
     public Product reviewProduct(int id, Rating rating, String comment) {
-        return reviewProduct(findProduct(id), rating, comment);
+        try {
+            return reviewProduct(findProduct(id), rating, comment);
+        } catch (ProductManagerException e) {
+            throw new RuntimeException(e);
+        }
     }
 
     public void printProductReport(int id) {
-        printProductReport(findProduct(id));
+        try {
+            printProductReport(findProduct(id));
+        } catch (ProductManagerException e) {
+            throw new RuntimeException(e);
+        }
 
     }
 

@@ -52,11 +52,11 @@ public class Shop2 {
         pm.reviewProduct(106, Rating.TWO_STAR, "Too sweet");
         pm.reviewProduct(106, Rating.THREE_STAR, "Better than cookie");
         pm.reviewProduct(106, Rating.TWO_STAR, "Too bitter");
-        pm.reviewProduct(106, Rating.ONE_STAR, "I don't get it!");
+        pm.reviewProduct(42, Rating.ONE_STAR, "I don't get it!");
 
 
 
-        pm.printProductReport(106);
+//        pm.printProductReport(42);
 
         System.out.println("------------ii------------");
 
