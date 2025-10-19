@@ -1,15 +1,20 @@
-### Create Factory Methods
+# ☕ Java Programming Lessons
 
-> Check the commits in the branch practice 6
+## Lesson 6: Implement Inheritance and Use Records
+## Lesson 7: Interfaces and Generics
+## Lesson 8: Arrays and Loops
+## Lesson 9: Collections
+## Lesson 10: Nested Classes and Lambda Expressions
+## Lesson 11: Java Streams API
+## Lesson 12: Exception Handling, Logging, and Debugging
+## Lesson 13: Java IO API
+## Lesson 14: Java Concurrency and Multithreading
+## Lesson 15: Modules and Deployment
 
-
-### Create Sealed class
-
-> Check the commits in the branch practice 6
-
-### Explore Java Records
-
-> Check the commits in the branch practice 6
-
-in this part we gonna create a Record to represent product reviews. each review is associated with the rating and comments.
-in this section we gonna provide a methode in productManager class to write reviews (in this practice PM gonna only store information about a product and its reviews in the next practice 8 where we will have multiple reviews with the use of array)
+# Appendices
+## Appendix A: Annotations
+## Appendix B: Java Database Connectivity
+## Appendix C: Java Security
+## Appendix D: Advanced Generics
+## Appendix E: Java Applications on Oracle Cloud
+## Appendix F: Miscellaneous Java Topics
