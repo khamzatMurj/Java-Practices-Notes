@@ -1,5 +1,15 @@
 # ☕ Java Programming Lessons
 
+> Lesson 1: Course Introduction
+
+> Lesson 2: Primitive Types, Operators, and Flow Control Statements
+
+> Lesson 3: Text, Date, Time, and Numeric Objects
+
+> Lesson 4: Classes and Objects
+
+> Lesson 5: Improved Class Design
+
 >  Lesson 6: Implement Inheritance and Use Records
 
 >  Lesson 7: Interfaces and Generics
