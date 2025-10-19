@@ -56,20 +56,21 @@ public class Shop2 {
 
 
 
-//        pm.printProductReport(42);
+        pm.printProductReport(42);
+
 
         System.out.println("------------ii------------");
 
-        pm.printProducts(
-                p -> p.getPrice().floatValue() < 2,
-                (p1, p2) -> p2.getRating().ordinal() - p1.getRating().ordinal()
-        );
-
-        System.out.println("------------------------");
-        pm.printProducts(
-                p -> p.getPrice().floatValue() > 1,
-                (p1, p2) -> p2.getPrice().compareTo(p1.getPrice())
-        );
+//        pm.printProducts(
+//                p -> p.getPrice().floatValue() < 2,
+//                (p1, p2) -> p2.getRating().ordinal() - p1.getRating().ordinal()
+//        );
+//
+//        System.out.println("------------------------");
+//        pm.printProducts(
+//                p -> p.getPrice().floatValue() > 1,
+//                (p1, p2) -> p2.getPrice().compareTo(p1.getPrice())
+//        );
 
 
         /*

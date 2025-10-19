@@ -33,3 +33,27 @@ create the class **`ProductManagerException`**
 ![img_9.png](img_9.png)
 Now we have to handle the exception and report it to the user as a log
 ![img_10.png](img_10.png)
+![img_11.png](img_11.png)
+![img_12.png](img_12.png)
+
+
+---
+
+## <u>2. Add Text Parsing Operations</u>
+
+Overview
+
+In this practice, you will add code to the ProductManager class to **parse** Strings and extract
+information to create Product and Review objects. Your code should be designed to parse text
+values as if you've loaded them from the delimited files. Assume that data is presented in a non-
+locale-specific, portable format. **Parse operations** can throw various exceptions related to text,
+numeric, and date format issues, Your task is to handle these different exceptions in a
+consistent fashion.
+
+---
+
+![img_13.png](img_13.png)
+
+1. now we have to create the resource bundle
+
+![img_14.png](img_14.png)
