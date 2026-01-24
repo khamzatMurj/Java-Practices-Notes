@@ -31,6 +31,13 @@ public class ProductManager {
                     "zh-CN", new ResourceFormatter(Locale.CHINA)
                     );
 
+    /*
+    *
+    * In the practice 11 we will do 2 things :
+    *  - Use exception handling to fix logical errors
+    *  - Add text Parsing operations
+    *
+    * */
 
     //Logging and Exceptions
     private static final Logger logger = Logger.getLogger(ProductManager.class.getName());
@@ -355,7 +362,7 @@ public class ProductManager {
         }
     }
     /*Method parser for the product */
-    public void parseProduct(String txt) {
+    public void parseProduct(String txt) throws Exception {
         try {
             Object[] values = productFormat.parse(txt);
             int id = Integer.parseInt((String)values[1]);
@@ -374,9 +381,9 @@ public class ProductManager {
 
             }
 
-        } catch (ParseException | NumberFormatException | DateTimeParseException e) {
+        } catch (ParseException | NumberFormatException e) {
             logger.log(Level.WARNING, "Error parsing product "+ txt, e.getMessage());
-            throw new RuntimeException(e);
+            
         }
 
     }

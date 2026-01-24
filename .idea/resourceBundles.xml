@@ -5,7 +5,6 @@
     <file url="file://$PROJECT_DIR$/src/main/java/labs/pm/data/resources_ru_RU.properties" />
     <custom-resource-bundle>
       <file value="file://$PROJECT_DIR$/src/main/java/labs/pm/data/resources.properties" />
-      <file value="file://$PROJECT_DIR$/src/main/java/labs/pm/data/resources_en_GB.properties.properties" />
       <file value="file://$PROJECT_DIR$/src/main/java/labs/pm/data/resources_ru_RU.properties" />
       <base-name>resources</base-name>
     </custom-resource-bundle>
