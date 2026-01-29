@@ -1,8 +1,6 @@
-Tea, Price: £1.99, Rating: ★★★☆☆, Best Before: 26/01/2026, ○
-Review: ★★★★☆	Nice hot cop of tea!
-Review: ★★★★☆	Nice hot cup of tea
-Review: ★★★★☆	Fine tea
-Review: ★★★★☆	Good tea
-Review: ★★★☆☆	Just add some lemon
-Review: ★★☆☆☆	Rather weak tea
-Review: ☆☆☆☆☆	Perfect tea
+Tea, Price: £1.99, Rating: ☆☆☆☆☆, Best Before: 29/01/2026, ○
+Review: ★★★★☆	I liked it
+Review: ★★★★☆	Good choice
+Review: ★★★☆☆	Could have been better
+Review: ★★☆☆☆	Very small - expected more
+Review: ☆☆☆☆☆	This is the best one I ever had

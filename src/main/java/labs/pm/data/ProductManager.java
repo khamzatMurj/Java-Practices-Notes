@@ -120,10 +120,12 @@ public class ProductManager {
     public ProductManager(Locale locale) {
 //        this.formatter = new ProductManager.new ResourceFormatter(locale);
         this(locale.toLanguageTag());
+
     }
 
     public ProductManager(String languageTag) {
         changeLocal(languageTag);
+        loadAllData();
     }
 
     public void changeLocal(String languageTag){
@@ -394,8 +396,8 @@ public class ProductManager {
     *
     * Method parser for the review
     * */
-    public Review parseReview(String txt) throws ProductManagerException {
-
+//    public Review parseReview(String txt) throws ProductManagerException {
+    private Review parseReview(String txt) {
         Review review = null;
 
         // review parsing logic
@@ -412,13 +414,14 @@ public class ProductManager {
 
         } catch (ParseException | NumberFormatException e) {
             logger.log(Level.WARNING, "Error parsing review "+ txt, e.getMessage());
+//            throw new ProductManagerException("Unable to parse review "+ e);
 
 //            throw new ProductManagerException("Unable to parse review "+ e);
         }
         return review;
     }
     /*Method parser for the product */
-    public Product parseProduct(String txt) throws Exception {
+    private Product parseProduct(String txt) throws Exception {
         Product product = null;
         try {
             Object[] values = productFormat.parse(txt);
@@ -441,7 +444,7 @@ public class ProductManager {
         } catch (ParseException | NumberFormatException
                 | DateTimeParseException e) {
             logger.log(Level.WARNING, "Error parsing product "+ txt, e.getMessage());
-            
+
         }
 
         return product;
@@ -465,15 +468,11 @@ public class ProductManager {
             try {
                 reviews = Files.lines(file, Charset.forName("UTF-8"))
                         .map(text -> {
-                            try {
                                 return parseReview(text);
-                            } catch (ProductManagerException e) {
-                                throw new RuntimeException(e);
-                            }
                         })
                         .filter(review -> review != null)
                         .collect(Collectors.toList());
-            } catch (IOException | ProductManagerException e) {
+            } catch (IOException e) {
                 logger.log(Level.WARNING, "Error loading reviews"+e.getMessage(), e);
             }
         }
@@ -481,6 +480,10 @@ public class ProductManager {
 
     }
 
+    /*
+    * Resolve the LoadProduct
+    *
+    * */
     private Product loadProduct(Path file) {
         Product product = null;
         try {
@@ -490,12 +493,67 @@ public class ProductManager {
                             .findFirst()
                             .orElseThrow());
         } catch (Exception e) {
-            throw new RuntimeException(e);
+//            throw new RuntimeException(e);
+            logger.log(Level.WARNING, "Error loading product"+e.getMessage(), e);
+
         }
 
         // product loading logic will be added here
         return product;
     }
+
+    private  List<Review> loadReview(Product product) {
+        List<Review> reviews = null;
+
+        Path file =
+                dataFolder.resolve(
+                        MessageFormat.format(
+                                config.getString("reviews.data.file"),
+                                product.getId()
+                        )
+                );
+
+        if(Files.notExists(file)){
+            reviews = new ArrayList<>();
+        }else {
+            try {
+                reviews = Files.lines(file, Charset.forName("UTF-8"))
+                        .map(text -> parseReview(text))
+                        .filter(review -> review != null)
+                        .collect(Collectors.toList());
+            } catch (IOException e) {
+//                throw new RuntimeException(e);
+                logger.log(Level.WARNING, "Error loading reviews"+e.getMessage(), e);
+            }
+
+        }
+
+
+        return reviews;
+    }
+
+
+    /*
+    * New operation method to add all products:
+    * */
+
+    private void loadAllData()  {
+        try {
+            products = (HashMap<Product, List<Review>>) Files.list(dataFolder)
+                    .filter(file -> file.getFileName().toString().startsWith("product")) //filter(eliminates) files that starts with product
+                    .map(file -> loadProduct(file))
+                    .filter(product -> product != null) // eliminates products are null
+                    .collect(Collectors.toMap(
+                            product -> product,
+                            product -> loadReview(product)
+                    ));
+        } catch (IOException e) {
+            logger.log(Level.WARNING, "Error loading data"+e.getMessage(), e);
+
+        }
+
+    }
+
 
 
     /*
