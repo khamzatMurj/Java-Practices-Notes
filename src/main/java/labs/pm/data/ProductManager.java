@@ -2,7 +2,14 @@ package labs.pm.data;
 
 import labs.pm.exceptions.ProductManagerException;
 
+import java.io.IOException;
+import java.io.OutputStreamWriter;
+import java.io.PrintWriter;
 import java.math.BigDecimal;
+import java.nio.charset.Charset;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardOpenOption;
 import java.text.MessageFormat;
 import java.text.NumberFormat;
 import java.text.ParseException;
@@ -45,6 +52,16 @@ public class ProductManager {
     private ResourceBundle config = ResourceBundle.getBundle("labs.pm.data.config");
     private MessageFormat reviewFormat = new MessageFormat(config.getString("review.data.format"));
     private MessageFormat productFormat = new MessageFormat(config.getString("product.data.format"));
+
+
+    private Path reportsFolder =
+            Path.of(config.getString("reports.folder"));
+
+    private Path dataFolder =
+            Path.of(config.getString("data.folder"));
+
+    private Path tempFolder =
+            Path.of(config.getString("temp.folder"));
 
     public static class ResourceFormatter {
             /*
@@ -203,14 +220,21 @@ public class ProductManager {
     public void printProductReport(Product product) {
         //locate the reviews
         List<Review> review = products.get(product);
+        Collections.sort(review);
 
+//        StringBuilder txt = new StringBuilder();
+//
+//        txt.append(formatter.formatProduct(product));
+//
+//        txt.append("\n");
+        Path productFile =
+                reportsFolder.resolve(
+                        MessageFormat.format(
+                                config.getString("report.file"),
+                                product.getId()
+                        )
+                );
 
-
-        StringBuilder txt = new StringBuilder();
-
-        txt.append(formatter.formatProduct(product));
-
-        txt.append("\n");
 
 
 //        for (Review r: review){
@@ -226,20 +250,39 @@ public class ProductManager {
 //        }
 
         //this is where we use the stream
-        if (review.isEmpty()){
-            txt.append(formatter.getText( "no.reviews") + '\n');
+        try (
+                PrintWriter out = new PrintWriter(
+                        new OutputStreamWriter(
+                                Files.newOutputStream(
+                                        productFile,
+                                        StandardOpenOption.CREATE
+                                ), "UTF-8"
+                        )
+                )
+                ) {
 
-        } else  {
-            txt.append(
-                    review.stream()
-                            .map(r -> formatter.formatReview(r) + '\n')
-                            .collect(Collectors.joining())
-            );
-            //or
+            out.append(formatter.formatProduct(product));
 
-            //        review.stream()
-            //               .forEach(r -> txt.append(formatter.formatReview(r) + '\n'));
+            out.append("\n");
 
+            if (review.isEmpty()){
+                out.append(formatter.getText( "no.reviews") + '\n');
+
+            } else  {
+                out.append(
+                        review.stream()
+                                .map(r -> formatter.formatReview(r) + '\n')
+                                .collect(Collectors.joining())
+                );
+                //or
+
+                //        review.stream()
+                //               .forEach(r -> txt.append(formatter.formatReview(r) + '\n'));
+
+            }
+        } catch (IOException e) {
+//            logger.log(Level.SEVERE, "Error writing report", e);
+            e.printStackTrace();
         }
 
         /*
@@ -262,7 +305,7 @@ public class ProductManager {
         txt.append("\n");
 
          */
-        System.out.println(txt);
+//        System.out.println(out);
     }
 
 
@@ -305,6 +348,10 @@ public class ProductManager {
             logger.log(Level.INFO, e.getMessage());
 
         }
+//        catch (IOException ioe){
+//            logger.log(Level.SEVERE,
+//                    "Error Printing Product report"+ioe.getMessage(), ioe);
+//        }
 
     }
 
@@ -347,22 +394,32 @@ public class ProductManager {
     *
     * Method parser for the review
     * */
-    public void parseReview(String txt) throws ProductManagerException {
+    public Review parseReview(String txt) throws ProductManagerException {
+
+        Review review = null;
+
         // review parsing logic
         try {
             Object[] values = reviewFormat.parse(txt);
-            reviewProduct(Integer.parseInt((String)values[0]),
-                    Rateable.convert(Integer.parseInt((String)values[1])),
-                    (String)values[2]
-                    );
+//            reviewProduct(Integer.parseInt((String)values[0]),
+//                    Rateable.convert(Integer.parseInt((String)values[1])),
+//                    (String)values[2]
+//                    );
+            review = new Review(
+                    Rateable.convert(Integer.parseInt((String) values[0])),
+                    (String) values[1]
+            );
+
         } catch (ParseException | NumberFormatException e) {
             logger.log(Level.WARNING, "Error parsing review "+ txt, e.getMessage());
 
 //            throw new ProductManagerException("Unable to parse review "+ e);
         }
+        return review;
     }
     /*Method parser for the product */
-    public void parseProduct(String txt) throws Exception {
+    public Product parseProduct(String txt) throws Exception {
+        Product product = null;
         try {
             Object[] values = productFormat.parse(txt);
             int id = Integer.parseInt((String)values[1]);
@@ -372,11 +429,11 @@ public class ProductManager {
 
             switch ((String)values[0]) {
                 case "D":
-                    createProduct(id, name, price, rating);
+                    product = new Drink(id, name, price, rating);
                     break;
                 case "F":
                     LocalDate bestBefore = LocalDate.parse((String)values[5]);
-                    createProduct(id, name, price, rating, bestBefore);
+                    product = new Food(id, name, price, rating, bestBefore);
 
 
             }
@@ -387,8 +444,58 @@ public class ProductManager {
             
         }
 
+        return product;
+
     }
 
+    private List<Review> loadReviews(Product product) {
+        List<Review> reviews = null;
+        Path file =
+                dataFolder.resolve(
+                        MessageFormat.format(
+                                config.getString("reviews.data.file"),
+                                product.getId()
+                        )
+                );
+
+        if (Files.notExists(file)) {
+            reviews = new ArrayList<>();
+        }
+        else {
+            try {
+                reviews = Files.lines(file, Charset.forName("UTF-8"))
+                        .map(text -> {
+                            try {
+                                return parseReview(text);
+                            } catch (ProductManagerException e) {
+                                throw new RuntimeException(e);
+                            }
+                        })
+                        .filter(review -> review != null)
+                        .collect(Collectors.toList());
+            } catch (IOException | ProductManagerException e) {
+                logger.log(Level.WARNING, "Error loading reviews"+e.getMessage(), e);
+            }
+        }
+        return reviews;
+
+    }
+
+    private Product loadProduct(Path file) {
+        Product product = null;
+        try {
+            product = parseProduct(
+                    Files.lines(dataFolder.resolve(file),
+                                    Charset.forName("UTF-8"))
+                            .findFirst()
+                            .orElseThrow());
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+
+        // product loading logic will be added here
+        return product;
+    }
 
 
     /*
